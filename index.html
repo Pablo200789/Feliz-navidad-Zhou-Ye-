@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>圣诞降临节日历 · 周晔</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Paleta 春日青 (Chūnrì Qīng) + Rojo Navideño + Dorado */
+      --chunri-light: #b6e0df;
+      --chunri-mid: #74c2c5;
+      --chunri-teal: #499b9b;
+      --chunri-deep: #13383a;
+      --bg-deep: #0b2426;
+      --bg-mid: #16484b;
+      --crimson-main: #a81c2e;
+      --crimson-dark: #6e0e1b;
+      --card-closed: linear-gradient(145deg, #a81c2e 0%, #7d1120 62%, #520913 100%);
+      --card-locked: linear-gradient(145deg, #1a4d50 0%, #113538 70%, #0b2426 100%);
+      --card-open: #f5fbfb;
+      --gold: #f4c96b;
+      --gold-bright: #ffe8ad;
+      --gold-dim: rgba(244, 201, 107, 0.35);
+      --cream: #f7fcfc;
+      --text-dark: #162e30;
+      --text-muted: #527375;
+      --shadow-glow: 0 0 26px rgba(116, 194, 197, 0.32);
+
+      /* Variables dinámicas por día para la ventanita del mensaje */
+      --modal-bg: linear-gradient(180deg, #f5fbfb 0%, #fffaf7 100%);
+      --modal-border: #74c2c5;
+      --modal-tag-bg: rgba(168, 28, 46, 0.1);
+      --modal-tag-color: #a81c2e;
+      --modal-accent: #499b9b;
+      --modal-letter-bg: rgba(116, 194, 197, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Noto Sans SC', 'Plus Jakarta Sans', sans-serif;
+      background:
+        radial-gradient(circle at 15% 8%, rgba(182, 224, 223, 0.24), transparent 38%),
+        radial-gradient(circle at 85% 12%, rgba(168, 28, 46, 0.34), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(73, 155, 155, 0.22), transparent 48%),
+        linear-gradient(168deg, var(--bg-deep) 0%, var(--bg-mid) 52%, #091d1f 100%);
+      color: var(--cream);
+      overflow-x: hidden;
+      position: relative;
+      padding-bottom: 72px;
+    }
+
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .flake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: rgba(226, 248, 248, 0.88);
+      box-shadow: 0 0 8px rgba(182, 224, 223, 0.7);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-12px) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.9; }
+      88% { opacity: 0.85; }
+      100% { transform: translateY(105vh) translateX(28px) rotate(360deg); opacity: 0; }
+    }
+
+    .burst-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 75;
+      overflow: hidden;
+    }
+
+    .burst-item {
+      position: absolute;
+      bottom: -36px;
+      user-select: none;
+      animation: riseFloat var(--dur, 2.8s) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes riseFloat {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.6) rotate(0deg);
+        opacity: 0;
+      }
+      15% { opacity: 0.98; }
+      75% { opacity: 0.9; }
+      100% {
+        transform: translateY(-92vh) translateX(var(--drift, 24px)) scale(1.18) rotate(var(--rot, 24deg));
+        opacity: 0;
+      }
+    }
+
+    .lanterns-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      pointer-events: none;
+    }
+
+    .lantern {
+      width: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: top center;
+      animation: swing 4.5s ease-in-out infinite;
+    }
+
+    .lantern:nth-child(2) { animation-delay: -1.2s; animation-duration: 5.2s; }
+    .lantern:nth-child(3) { animation-delay: -2.4s; animation-duration: 4.8s; }
+    .lantern:nth-child(4) { animation-delay: -0.7s; animation-duration: 5.5s; }
+
+    @keyframes swing {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    .lantern-cord {
+      width: 2px;
+      height: 26px;
+      background: linear-gradient(to bottom, rgba(182, 224, 223, 0.3), var(--gold));
+    }
+
+    .lantern-cap {
+      width: 24px;
+      height: 6px;
+      background: var(--gold);
+      border-radius: 3px 3px 0 0;
+    }
+
+    .lantern-body {
+      width: 42px;
+      height: 36px;
+      border-radius: 18px;
+      background: radial-gradient(circle at 35% 30%, #ff6352, #b8182a 72%, #750b18);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 6px 20px rgba(184, 24, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--gold-bright);
+    }
+
+    .lantern-tassel {
+      width: 2px;
+      height: 18px;
+      background: var(--gold);
+      position: relative;
+    }
+
+    .lantern-tassel::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: -4px;
+      width: 10px;
+      height: 7px;
+      border-radius: 0 0 5px 5px;
+      background: #cf2338;
+    }
+
+    @media (max-width: 640px) {
+      .lantern:nth-child(2), .lantern:nth-child(3) { display: none; }
+    }
+
+    header {
+      position: relative;
+      z-index: 2;
+      max-width: 860px;
+      margin: 6px auto 26px;
+      padding: 0 20px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(182, 224, 223, 0.14);
+      border: 1px solid rgba(182, 224, 223, 0.36);
+      color: var(--chunri-light);
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: 'Noto Sans SC', 'Cormorant Garamond', serif;
+      font-size: clamp(2.05rem, 5vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.18;
+      color: var(--cream);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 .zh-name {
+      color: var(--chunri-light);
+      text-shadow: 0 0 18px rgba(116, 194, 197, 0.45);
+      font-weight: 700;
+    }
+
+    .zh-greeting {
+      margin-top: 10px;
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--gold-bright);
+      letter-spacing: 0.03em;
+    }
+
+    .toolbar {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto 28px;
+      padding: 16px 20px;
+      background: rgba(182, 224, 223, 0.09);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(182, 224, 223, 0.28);
+      border-radius: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .progress-box { flex: 1 1 250px; }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13.5px;
+      color: var(--chunri-light);
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 9px;
+      background: rgba(7, 24, 26, 0.45);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(182, 224, 223, 0.25);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--chunri-mid), var(--crimson-main), var(--gold));
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.16s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .action-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: rgba(182, 224, 223, 0.14);
+      color: var(--chunri-light);
+      border: 1px solid rgba(182, 224, 223, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .action-btn:hover { background: rgba(182, 224, 223, 0.24); }
+    .action-btn.active-mode {
+      background: var(--crimson-main);
+      color: #fff;
+      border-color: var(--gold);
+    }
+
+    .calendar-grid {
+      position: relative;
+      z-index: 2;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 460px) {
+      .calendar-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+    }
+
+    .door {
+      min-height: 152px;
+      border-radius: 18px;
+      padding: 15px 14px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      background: var(--card-closed);
+      border: 1.5px solid rgba(182, 224, 223, 0.42);
+      color: var(--cream);
+      box-shadow: 0 10px 24px rgba(5, 18, 20, 0.36);
+    }
+
+    .door:nth-child(even):not(.locked):not(.opened) {
+      background: linear-gradient(145deg, #2d7a7c 0%, #1d5759 65%, #123b3d 100%);
+      border-color: rgba(244, 201, 107, 0.45);
+    }
+
+    .door.locked {
+      background: var(--card-locked);
+      border-color: rgba(182, 224, 223, 0.16);
+      opacity: 0.76;
+    }
+
+    .door.locked:hover {
+      transform: translateY(-2px);
+      border-color: rgba(182, 224, 223, 0.38);
+      box-shadow: none;
+    }
+
+    .door::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 13px;
+      border: 1px dashed rgba(244, 201, 107, 0.32);
+      pointer-events: none;
+    }
+
+    .door:hover {
+      transform: translateY(-4px);
+      border-color: var(--chunri-light);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .door.opened {
+      background: var(--card-open);
+      color: var(--text-dark);
+      border-color: var(--chunri-teal);
+      box-shadow: 0 10px 22px rgba(5, 18, 20, 0.25);
+    }
+
+    .door.opened::before { border-color: rgba(168, 28, 46, 0.25); }
+
+    .door-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .door-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--gold-bright);
+    }
+
+    .door.opened .door-num { color: var(--crimson-main); }
+
+    .door-hanzi {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(182, 224, 223, 0.2);
+      color: var(--chunri-light);
+    }
+
+    .door.opened .door-hanzi {
+      background: rgba(73, 155, 155, 0.16);
+      color: var(--chunri-teal);
+    }
+
+    .door-mid {
+      margin: 10px 0 6px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .door-icon {
+      font-size: 22px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .door-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .door-sub {
+      font-size: 11.5px;
+      opacity: 0.84;
+      margin-top: 3px;
+      line-height: 1.25;
+    }
+
+    .door-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--chunri-light);
+      position: relative;
+      z-index: 1;
+    }
+
+    .door.locked .door-status { color: rgba(247, 252, 252, 0.65); }
+    .door.opened .door-status { color: var(--chunri-teal); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 24, 26, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.22s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--modal-bg);
+      color: var(--text-dark);
+      border-radius: 24px;
+      border: 2px solid var(--modal-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      padding: 26px 24px 24px;
+      position: relative;
+      transition: max-width 0.3s ease, background 0.35s ease, border-color 0.35s ease;
+      animation: popUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-card.has-media {
+      max-width: 980px;
+    }
+
+    .modal-layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .modal-card.has-media .modal-layout {
+      grid-template-columns: minmax(0, 1.05fr) minmax(360px, 1.05fr);
+    }
+
+    @media (max-width: 780px) {
+      .modal-card.has-media {
+        max-width: 580px;
+      }
+      .modal-card.has-media .modal-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .media-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(19, 56, 58, 0.08);
+      border: 1.5px solid var(--modal-border);
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .modal-card.has-media .media-panel {
+      display: flex;
+      position: sticky;
+      top: 0;
+    }
+
+    @media (max-width: 780px) {
+      .modal-card.has-media .media-panel {
+        position: static;
+      }
+    }
+
+    .media-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .media-tab-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(19, 56, 58, 0.12);
+      color: var(--text-dark);
+      border: 1px solid rgba(73, 155, 155, 0.35);
+    }
+
+    .media-tab-btn.active {
+      background: var(--crimson-main);
+      color: #fff;
+      border-color: var(--gold);
+    }
+
+    .media-frame {
+      width: 100%;
+      min-height: 280px;
+      max-height: 68vh;
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(19, 56, 58, 0.94), rgba(110, 14, 27, 0.88));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(244, 201, 107, 0.35);
+    }
+
+    .media-frame.is-portrait {
+      max-height: 72vh;
+    }
+
+    .media-frame.is-landscape {
+      min-height: 0;
+      height: auto;
+      max-height: none;
+      background: transparent;
+      border-color: var(--modal-border);
+    }
+
+    .media-frame.is-video {
+      min-height: 360px;
+      height: 460px;
+      max-height: 72vh;
+      background: #08181a;
+      border-color: var(--modal-border);
+    }
+
+    .media-frame.is-video video {
+      width: 100%;
+      height: 100%;
+      max-height: none;
+      object-fit: cover;
+      display: block;
+    }
+
+    @media (max-width: 780px) {
+      .media-frame.is-video {
+        min-height: 280px;
+        height: 340px;
+      }
+    }
+
+    .media-frame img,
+    .media-frame video {
+      width: 100%;
+      height: 100%;
+      max-height: 72vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    .media-frame img {
+      cursor: zoom-in;
+      transition: transform 0.25s ease;
+    }
+
+    .media-frame img:hover {
+      transform: scale(1.02);
+    }
+
+    .media-frame.is-landscape img {
+      width: 100%;
+      height: auto;
+      max-height: none;
+      border-radius: 12px;
+    }
+
+    .media-error {
+      padding: 18px;
+      text-align: center;
+      color: var(--cream);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .sub-media-card {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid var(--modal-border);
+    }
+
+    .sub-media-card.visible {
+      display: flex;
+    }
+
+    .sub-media-caption {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--modal-tag-color);
+      text-align: center;
+    }
+
+    .sub-media-card img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: contain;
+      border-radius: 10px;
+      cursor: zoom-in;
+      background: rgba(19, 56, 58, 0.06);
+      transition: transform 0.25s ease;
+    }
+
+    .sub-media-card img:hover {
+      transform: scale(1.02);
+    }
+
+    .love-heart-widget {
+      display: none;
+      margin-top: 8px;
+      padding: 16px 14px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, rgba(255, 240, 244, 0.96), rgba(255, 250, 245, 0.96));
+      border: 1.5px solid rgba(168, 28, 46, 0.32);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 8px 20px rgba(168, 28, 46, 0.12);
+    }
+
+    .love-heart-widget.visible {
+      display: flex;
+      animation: popUp 0.3s ease;
+    }
+
+    .heart-badge {
+      position: relative;
+      width: 108px;
+      height: 98px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: heartBeat 1.55s ease-in-out infinite;
+    }
+
+    .heart-badge svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 8px 16px rgba(168, 28, 46, 0.35));
+    }
+
+    .heart-label {
+      position: relative;
+      z-index: 2;
+      font-family: 'Noto Sans SC', 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      text-shadow: 0 2px 6px rgba(60, 4, 14, 0.65);
+      transform: translateY(-3px);
+      text-align: center;
+      line-height: 1.1;
+    }
+
+    .heart-subtext {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #a81c2e;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      18% { transform: scale(1.1); }
+      34% { transform: scale(0.98); }
+      52% { transform: scale(1.07); }
+    }
+
+    /* Botón gigante del regalo sorpresa en el Día 24 */
+    .giant-gift-wrap {
+      margin-top: 20px;
+      padding: 18px 16px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(168, 28, 46, 0.12), rgba(244, 201, 107, 0.22));
+      border: 2px solid var(--crimson-main);
+      text-align: center;
+    }
+
+    .giant-gift-btn {
+      width: 100%;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #c91834 0%, #8e0d22 55%, #5c0614 100%);
+      color: #fff8dc;
+      border: 2px solid var(--gold);
+      box-shadow: 0 12px 28px rgba(168, 28, 46, 0.42), 0 0 24px rgba(244, 201, 107, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      animation: giftPulse 2.2s ease-in-out infinite;
+    }
+
+    .giant-gift-btn:hover {
+      transform: translateY(-2px) scale(1.01);
+      box-shadow: 0 16px 34px rgba(168, 28, 46, 0.55), 0 0 32px rgba(244, 201, 107, 0.55);
+    }
+
+    .giant-gift-zh {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: clamp(1.6rem, 3.8vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.15;
+    }
+
+    .giant-gift-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-bright);
+      letter-spacing: 0.04em;
+    }
+
+    @keyframes giftPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.022); }
+    }
+
+    /* Ventana especial del regalo sorpresa final (4 fotos) */
+    .final-gift-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 18, 20, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 65;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .final-gift-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.24s ease;
+    }
+
+    .final-gift-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: linear-gradient(175deg, #fff9f2 0%, #f4fbfb 52%, #fff2f5 100%);
+      color: var(--text-dark);
+      border-radius: 26px;
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+      padding: 26px 24px 24px;
+      position: relative;
+      animation: popUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .final-gift-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .final-gift-zh-title {
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: clamp(1.5rem, 3.5vw, 2.1rem);
+      font-weight: 700;
+      color: var(--crimson-main);
+    }
+
+    .final-gift-caption-top {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .final-photo-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .final-photo-tab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(19, 56, 58, 0.1);
+      color: var(--text-dark);
+      border: 1.5px solid rgba(73, 155, 155, 0.35);
+    }
+
+    .final-photo-tab.active {
+      background: var(--crimson-main);
+      color: #fff;
+      border-color: var(--gold);
+    }
+
+    .final-stage {
+      background: rgba(19, 56, 58, 0.06);
+      border: 1.5px solid var(--chunri-teal);
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .final-stage img {
+      max-width: 100%;
+      max-height: 54vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 12px;
+      cursor: zoom-in;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      transition: transform 0.25s ease;
+    }
+
+    .final-stage img:hover {
+      transform: scale(1.015);
+    }
+
+    .final-caption {
+      margin-top: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1f3c3e;
+    }
+
+    .final-thumbs {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .final-thumbs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .final-thumb-btn {
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .final-thumb-btn.active {
+      border-color: var(--crimson-main);
+      background: rgba(168, 28, 46, 0.08);
+    }
+
+    .final-thumb-btn img {
+      width: 100%;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .photo-lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 18, 20, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 95;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+
+    .photo-lightbox.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .photo-lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 16px;
+      border: 2px solid var(--chunri-light);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.7);
+      animation: popUp 0.22s ease;
+    }
+
+    .lightbox-close-hint {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: rgba(182, 224, 223, 0.18);
+      color: var(--cream);
+      font-size: 12.5px;
+      border: 1px solid rgba(182, 224, 223, 0.35);
+      pointer-events: none;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(22, 46, 48, 0.08);
+      color: var(--text-dark);
+      font-size: 18px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      z-index: 3;
+    }
+
+    .close-btn:hover { background: rgba(22, 46, 48, 0.16); }
+
+    .modal-day-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--modal-tag-color);
+      background: var(--modal-tag-bg);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-family: 'Noto Sans SC', 'Cormorant Garamond', serif;
+      font-size: 27px;
+      font-weight: 700;
+      line-height: 1.24;
+      color: #132a2c;
+    }
+
+    .modal-body {
+      margin-top: 16px;
+      font-size: 15px;
+      line-height: 1.72;
+      color: #1f3c3e;
+    }
+
+    .modal-body .zh-letter {
+      margin-top: 6px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--modal-letter-bg);
+      border-left: 3.5px solid var(--modal-accent);
+      font-family: 'Noto Sans SC', sans-serif;
+      font-size: 15.5px;
+      line-height: 1.88;
+      white-space: pre-line;
+    }
+
+    .music-box {
+      margin-top: 16px;
+      padding: 15px 16px;
+      border-radius: 16px;
+      background: linear-gradient(145deg, #13383a, #0b2426);
+      color: var(--cream);
+      border: 1px solid rgba(182, 224, 223, 0.35);
+    }
+
+    .music-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .music-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--chunri-light);
+    }
+
+    .music-status-pill {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(168, 28, 46, 0.35);
+      color: var(--gold-bright);
+      border: 1px solid rgba(244, 201, 107, 0.35);
+    }
+
+    .music-song {
+      margin-top: 5px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .music-controls {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .play-toggle-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--chunri-mid);
+      color: #092022;
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .music-controls audio {
+      width: 100%;
+      height: 36px;
+    }
+
+    .music-hint {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: rgba(247, 252, 252, 0.75);
+      word-break: break-word;
+    }
+
+    .coupon-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1.5px dashed var(--modal-accent);
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .coupon-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--modal-tag-color);
+    }
+
+    .coupon-text {
+      margin-top: 4px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #162e30;
+    }
+
+    .activity-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid var(--modal-border);
+    }
+
+    .scratch-wrap {
+      position: relative;
+      width: 100%;
+      height: 116px;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-top: 10px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      font-weight: 700;
+      color: var(--crimson-main);
+      border: 1px solid rgba(73, 155, 155, 0.4);
+    }
+
+    .scratch-wrap canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .cookie-btn {
+      margin-top: 10px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--crimson-main), var(--crimson-dark));
+      color: #fff;
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+
+    .modal-footer {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(22, 46, 48, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-door-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(73, 155, 155, 0.14);
+      color: var(--text-dark);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .nav-door-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 80;
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgMusicPlayer" loop preload="auto"></audio>
+
+  <canvas id="confettiCanvas"></canvas>
+  <div class="burst-layer" id="burstLayer" aria-hidden="true"></div>
+  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+
+  <div class="photo-lightbox" id="photoLightbox" aria-hidden="true">
+    <img id="lightboxImg" src="" alt="放大图片" />
+    <div class="lightbox-close-hint">点击任意处返回</div>
+  </div>
+
+  <div class="final-gift-backdrop" id="finalGiftModal" role="dialog" aria-modal="true" aria-labelledby="finalGiftTitle">
+    <div class="final-gift-card">
+      <button class="close-btn" id="closeFinalGiftBtn" aria-label="关闭惊喜礼物">×</button>
+      <div class="final-gift-header">
+        <div class="final-gift-zh-title" id="finalGiftTitle">🎁 惊喜礼物 · 圣诞终极惊喜</div>
+        <p class="final-gift-caption-top">送给周晔的专属回忆 · 点击任意图片可放大查看</p>
+      </div>
+
+      <div class="final-photo-tabs" id="finalPhotoTabs"></div>
+
+      <div class="final-stage">
+        <img id="finalStageImg" src="" alt="惊喜礼物" />
+        <div class="final-caption" id="finalStageCaption"></div>
+      </div>
+
+      <div class="final-thumbs" id="finalThumbs"></div>
+    </div>
+  </div>
+
+  <div class="lanterns-bar" aria-hidden="true">
+    <div class="lantern">
+      <div class="lantern-cord"></div>
+      <div class="lantern-cap"></div>
+      <div class="lantern-body">爱</div>
+      <div class="lantern-tassel"></div>
+    </div>
+    <div class="lantern">
+      <div class="lantern-cord"></div>
+      <div class="lantern-cap"></div>
+      <div class="lantern-body">冬</div>
+      <div class="lantern-tassel"></div>
+    </div>
+    <div class="lantern">
+      <div class="lantern-cord"></div>
+      <div class="lantern-cap"></div>
+      <div class="lantern-body">乐</div>
+      <div class="lantern-tassel"></div>
+    </div>
+    <div class="lantern">
+      <div class="lantern-cord"></div>
+      <div class="lantern-cap"></div>
+      <div class="lantern-body">福</div>
+      <div class="lantern-tassel"></div>
+    </div>
+  </div>
+
+  <header>
+    <div class="badge">🎄 二十四天与你同在</div>
+    <h1>致我最爱的 <span class="zh-name">周晔</span></h1>
+    <p class="zh-greeting">亲爱的周晔，愿这个十二月充满温暖、欢笑与爱 ❤️ · 圣诞快乐</p>
+  </header>
+
+  <section class="toolbar" aria-label="日历控制">
+    <div class="progress-box">
+      <div class="progress-label">
+        <span id="progressText">已开启 0 / 24 份惊喜</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="controls-group">
+      <button class="action-btn" id="bgMusicBtn" title="背景音乐开关">🔊 背景音乐：开</button>
+      <button class="action-btn" id="lockToggleBtn" title="按中国时间每日解锁">🔒 每日解锁（北京时间）：开</button>
+      <button class="action-btn" id="resetBtn">↺ 重置进度</button>
+    </div>
+  </section>
+
+  <main class="calendar-grid" id="calendarGrid"></main>
+
+  <div class="modal-backdrop" id="surpriseModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card" id="modalCard">
+      <button class="close-btn" id="closeModalBtn" aria-label="关闭">×</button>
+      <div class="modal-layout">
+        <div class="modal-info-col">
+          <span class="modal-day-tag" id="modalDayTag">12月1日</span>
+          <h2 class="modal-title" id="modalTitle"></h2>
+
+          <div class="modal-body" id="modalBody"></div>
+
+          <div class="music-box" id="musicBox">
+            <div class="music-header">
+              <span class="music-label">🎵 今日歌曲</span>
+              <span class="music-status-pill" id="musicStatePill">播放中 ♪</span>
+            </div>
+            <div class="music-song" id="musicTitle"></div>
+            <div class="music-controls">
+              <button type="button" class="play-toggle-btn" id="playToggleBtn">⏸ 暂停</button>
+              <audio id="dayAudioPlayer" controls preload="auto"></audio>
+            </div>
+            <div class="music-hint" id="musicHint"></div>
+          </div>
+
+          <div class="coupon-box" id="couponBox" style="display:none;">
+            <div class="coupon-label">🎟️ 专属小券</div>
+            <div class="coupon-text" id="couponText"></div>
+          </div>
+
+          <div id="specialActivity"></div>
+
+          <div class="giant-gift-wrap" id="giantGiftWrap" style="display:none;">
+            <button type="button" class="giant-gift-btn" id="openFinalGiftBtn">
+              <span class="giant-gift-zh">🎁 惊喜礼物</span>
+              <span class="giant-gift-sub">点击打开圣诞终极相册</span>
+            </button>
+          </div>
+        </div>
+
+        <aside class="media-panel" id="mediaPanel" aria-label="今日回忆">
+          <div class="media-tabs" id="mediaTabs"></div>
+          <div class="media-frame" id="mediaFrame"></div>
+
+          <div class="sub-media-card" id="subMediaCard">
+            <div class="sub-media-caption" id="subMediaCaption"></div>
+            <img id="subMediaImg" src="" alt="额外回忆" />
+          </div>
+
+          <div class="love-heart-widget" id="loveHeartWidget" aria-label="我爱你">
+            <div class="heart-badge">
+              <svg viewBox="0 0 120 110" aria-hidden="true">
+                <defs>
+                  <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff4d6d" />
+                    <stop offset="55%" stop-color="#c9184a" />
+                    <stop offset="100%" stop-color="#800f2f" />
+                  </linearGradient>
+                </defs>
+                <path
+                  d="M60 100 C60 100 10 66 10 33 C10 17 23 7 38 7 C48 7 56 13 60 21 C64 13 72 7 82 7 C97 7 110 17 110 33 C110 66 60 100 60 100 Z"
+                  fill="url(#heartGrad)"
+                  stroke="#f4c96b"
+                  stroke-width="3"
+                />
+              </svg>
+              <span class="heart-label">我爱你</span>
+            </div>
+            <div class="heart-subtext">我爱你 · 周晔 ❤️</div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="modal-footer">
+        <button class="nav-door-btn" id="prevDoorBtn">← 前一天</button>
+        <button class="nav-door-btn" id="nextDoorBtn">后一天 →</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BG_MUSIC_FILE = "in the pool.mp3";
+    const BG_MUSIC_VOLUME = 0.32;
+    const CHINA_TIME_ZONE = "Asia/Shanghai";
+
+    const FINAL_GIFT_PHOTOS = [
+      { src: "1.png", label: "相片一", caption: "回忆拼图一 · 看到就会笑的瞬间" },
+      { src: "2.png", label: "相片二", caption: "回忆拼图二 · 属于我们的美好时刻" },
+      { src: "3.png", label: "相片三", caption: "手写回忆一 · 点击可放大细看" },
+      { src: "4.png", label: "相片四", caption: "手写回忆二 · 永远送给周晔" }
+    ];
+
+    const DAY_THEMES = {
+      1: {
+        bg: "linear-gradient(180deg, #f4fbfb 0%, #fff2f5 100%)",
+        border: "#74c2c5", tagBg: "rgba(168, 28, 46, 0.12)", tagColor: "#a81c2e",
+        accent: "#d64568", letterBg: "rgba(214, 69, 104, 0.10)",
+        burst: ["❤️", "💖", "💕", "🎁"]
+      },
+      2: {
+        bg: "linear-gradient(180deg, #eef9f9 0%, #f9fcfc 100%)",
+        border: "#499b9b", tagBg: "rgba(73, 155, 155, 0.15)", tagColor: "#246c6e",
+        accent: "#499b9b", letterBg: "rgba(116, 194, 197, 0.20)",
+        burst: ["⭐", "🌟", "🌱✨", "💫"]
+      },
+      3: {
+        bg: "linear-gradient(180deg, #f3f8fc 0%, #fff5f8 100%)",
+        border: "#89b8d4", tagBg: "rgba(168, 28, 46, 0.11)", tagColor: "#9c1d33",
+        accent: "#5b9bd5", letterBg: "rgba(137, 184, 212, 0.18)",
+        burst: ["👑💖", "😍", "🤝", "🏡"]
+      },
+      4: {
+        bg: "linear-gradient(180deg, #f2fbf9 0%, #fffaf0 100%)",
+        border: "#67b8a8", tagBg: "rgba(42, 122, 94, 0.13)", tagColor: "#1f6e55",
+        accent: "#36967a", letterBg: "rgba(103, 184, 168, 0.17)",
+        burst: ["😜", "🥰", "📖", "🎮", "💝"]
+      },
+      5: {
+        bg: "linear-gradient(180deg, #fffaf0 0%, #f1f9f9 100%)",
+        border: "#e2b857", tagBg: "rgba(168, 28, 46, 0.11)", tagColor: "#9c1d33",
+        accent: "#c9962b", letterBg: "rgba(226, 184, 87, 0.16)",
+        burst: ["🤗", "🌟", "💪", "🌈"]
+      },
+      6: {
+        bg: "linear-gradient(180deg, #f0f9f8 0%, #fdf4ee 100%)",
+        border: "#499b9b", tagBg: "rgba(73, 155, 155, 0.16)", tagColor: "#21696b",
+        accent: "#499b9b", letterBg: "rgba(73, 155, 155, 0.15)",
+        burst: ["🎨", "💓", "📸", "🌷"]
+      },
+      7: {
+        bg: "linear-gradient(180deg, #f2f9fc 0%, #fff6f8 100%)",
+        border: "#74c2c5", tagBg: "rgba(168, 28, 46, 0.11)", tagColor: "#a81c2e",
+        accent: "#499b9b", letterBg: "rgba(182, 224, 223, 0.24)",
+        burst: ["❤️", "😊💞", "👶💕", "✨"]
+      },
+      8: {
+        bg: "linear-gradient(180deg, #eef6fa 0%, #f7fbfc 100%)",
+        border: "#5ba3b8", tagBg: "rgba(44, 110, 130, 0.14)", tagColor: "#225c6e",
+        accent: "#3c8da6", letterBg: "rgba(91, 163, 184, 0.17)",
+        burst: ["😘", "😢💔", "😔", "😜❤️"]
+      },
+      9: {
+        bg: "linear-gradient(180deg, #fff5f6 0%, #f1f9f9 100%)",
+        border: "#d97a88", tagBg: "rgba(168, 28, 46, 0.12)", tagColor: "#a81c2e",
+        accent: "#c95b6c", letterBg: "rgba(217, 122, 136, 0.15)",
+        burst: ["❤️", "😿", "💔", "🙏💕"]
+      },
+      10: {
+        bg: "linear-gradient(180deg, #fff2f4 0%, #f4fbfb 100%)",
+        border: "#a81c2e", tagBg: "rgba(168, 28, 46, 0.14)", tagColor: "#a81c2e",
+        accent: "#a81c2e", letterBg: "rgba(168, 28, 46, 0.10)",
+        burst: ["🕸️🦸‍♂️💥", "💖", "😜✨", "❤️"]
+      },
+      11: {
+        bg: "linear-gradient(180deg, #eef8f8 0%, #f8f7fd 100%)",
+        border: "#74c2c5", tagBg: "rgba(73, 155, 155, 0.15)", tagColor: "#23696b",
+        accent: "#499b9b", letterBg: "rgba(116, 194, 197, 0.18)",
+        burst: ["🤔", "😄", "😅", "🥰💕"]
+      },
+      12: {
+        bg: "linear-gradient(180deg, #fff9ec 0%, #f2fafa 100%)",
+        border: "#e5bc5c", tagBg: "rgba(168, 28, 46, 0.11)", tagColor: "#9c1d33",
+        accent: "#d19e2e", letterBg: "rgba(229, 188, 92, 0.17)",
+        burst: ["😍📸", "🎵💕", "😜✨", "❤️"]
+      },
+      13: {
+        bg: "linear-gradient(180deg, #fff1f3 0%, #fffaf5 100%)",
+        border: "#c43548", tagBg: "rgba(196, 53, 72, 0.13)", tagColor: "#9e192b",
+        accent: "#c43548", letterBg: "rgba(196, 53, 72, 0.11)",
+        burst: ["😘💋", "😄💖", "😜❤️", "😍"]
+      },
+      14: {
+        bg: "linear-gradient(180deg, #eef9f8 0%, #fffaf0 100%)",
+        border: "#499b9b", tagBg: "rgba(73, 155, 155, 0.15)", tagColor: "#21696b",
+        accent: "#499b9b", letterBg: "rgba(116, 194, 197, 0.19)",
+        burst: ["🌱", "💪❤️", "👏🌟", "🥰💕"]
+      },
+      15: {
+        bg: "linear-gradient(180deg, #fff3f6 0%, #f2f9fa 100%)",
+        border: "#74c2c5", tagBg: "rgba(168, 28, 46, 0.12)", tagColor: "#a81c2e",
+        accent: "#499b9b", letterBg: "rgba(116, 194, 197, 0.18)",
+        burst: ["😄💕", "😜", "🌙", "😊❤️"]
+      },
+      16: {
+        bg: "linear-gradient(180deg, #f0f9fb 0%, #fff6f7 100%)",
+        border: "#53a7ad", tagBg: "rgba(168, 28, 46, 0.11)", tagColor: "#a81c2e",
+        accent: "#3a8e94", letterBg: "rgba(83, 167, 173, 0.16)",
+        burst: ["🎉", "😄🎁", "🎮", "😅💓"]
+      },
+      17: {
+        bg: "linear-gradient(180deg, #fff1f4 0%, #f4fbfb 100%)",
+        border: "#b82538", tagBg: "rgba(184, 37, 56, 0.13)", tagColor: "#9c192b",
+        accent: "#b82538", letterBg: "rgba(184, 37, 56, 0.10)",
+        burst: ["😅📞", "✍️💌", "🤗❤️", "😘💕"]
+      },
+      18: {
+        bg: "linear-gradient(180deg, #f2fbfa 0%, #fff3f5 100%)",
+        border: "#74c2c5", tagBg: "rgba(168, 28, 46, 0.12)", tagColor: "#a81c2e",
+        accent: "#c94a5c", letterBg: "rgba(116, 194, 197, 0.19)",
+        burst: ["😜", "😄", "😘❤️", "💕"]
+      },
+      19: {
+        bg: "linear-gradient(180deg, #fff4f7 0%, #f1f9fa 100%)",
+        border: "#74c2c5", tagBg: "rgba(168, 28, 46, 0.12)", tagColor: "#a81c2e",
+        accent: "#499b9b", letterBg: "rgba(116, 194, 197, 0.18)",
+        burst: ["👀❤️", "🧙‍♀️✨", "😄💫", "🥰💕"]
+      },
+      20: {
+        bg: "linear-gradient(180deg, #eef9f8 0%, #fff6f7 100%)",
+        border: "#499b9b", tagBg: "rgba(73, 155, 155, 0.15)", tagColor: "#21696b",
+        accent: "#499b9b", letterBg: "rgba(116, 194, 197, 0.19)",
+        burst: ["😄📜", "😘😂", "❤️", "💕"]
+      },
+      21: {
+        bg: "linear-gradient(180deg, #f0f9f9 0%, #fffaf2 100%)",
+        border: "#67b8a8", tagBg: "rgba(42, 122, 94, 0.14)", tagColor: "#1f6e55",
+        accent: "#36967a", letterBg: "rgba(103, 184, 168, 0.17)",
+        burst: ["🌍✈️💕", "😜", "😘💞", "❤️"]
+      },
+      22: {
+        bg: "linear-gradient(180deg, #fff1f3 0%, #f4fbfb 100%)",
+        border: "#a81c2e", tagBg: "rgba(168, 28, 46, 0.13)", tagColor: "#a81c2e",
+        accent: "#a81c2e", letterBg: "rgba(168, 28, 46, 0.10)",
+        burst: ["🎄❄️", "😔😘", "💔", "💖"]
+      },
+      23: {
+        bg: "linear-gradient(180deg, #f3f7fc 0%, #fff5f8 100%)",
+        border: "#74c2c5", tagBg: "rgba(168, 28, 46, 0.12)", tagColor: "#a81c2e",
+        accent: "#499b9b", letterBg: "rgba(116, 194, 197, 0.18)",
+        burst: ["🎅🎄", "✉️", "🤫", "🥰💕"]
+      },
+      24: {
+        bg: "linear-gradient(180deg, #fff6e5 0%, #fff1f4 55%, #eef9f9 100%)",
+        border: "#e5b54b", tagBg: "rgba(168, 28, 46, 0.14)", tagColor: "#a81c2e",
+        accent: "#a81c2e", letterBg: "rgba(229, 181, 75, 0.18)",
+        burst: ["🎄✨", "💔→💞", "💪🌟", "🌍⏰", "❤️💕"]
+      }
+    };
+
+    const DAYS_DATA = [
+      {
+        day: 1, icon: "🎁", hanzi: "初",
+        titleZh: "给漂亮女朋友的小礼物",
+        msgZh: "亲爱的，这是我满怀爱意为你准备的一个小礼物🎁。这是一个会分好几天打开的降临节日历，如果发给你晚了一点请原谅我，因为这个小惊喜有很多细节，所以我花了点时间，不过没关系，这是专门给你的❤️。这几天在这个日历里会看到什么呢？不知道……你自己去发现吧，亲爱的😊。我非常爱你，希望你会喜欢，也能看到我做的这一切哈哈😄。\n带着我全部的爱，给我的漂亮女朋友💕。",
+        songTitle: "Bruno Mars - Risk It All",
+        songFile: "Bruno Mars - Risk It All.mp3",
+        media: [{ type: "image", src: "Dia 1.png", label: "相片一" }],
+        coupon: "见面时给你一个不设限、抱很久很久的拥抱。"
+      },
+      {
+        day: 2, icon: "🌱", hanzi: "甜",
+        titleZh: "一起探索我们的感情",
+        msgZh: "又见面啦，漂亮宝贝😊。在这第二天，我们要一起探索我们的感情意味着什么。在我看来，我们的关系到目前为止一直很稳定，确实一开始我们在信任方面遇到过一些小波折，可能我们俩都因为一份还不太懂的爱而受过伤、觉得委屈💔。我对你很坦诚，我可能还不够勇敢，没能把有多爱你和我的付出表达出来，但我怕自己表现得太肉麻，也怕你听腻了我表达爱意的方式；不过我正在慢慢明白，真正的爱是不设条件的，而且两个人一起互相成长、共同进步是一件很美好的事🌱✨。",
+        songTitle: "Laufey - Lover Girl",
+        songFile: "Laufey - Lover Girl (Sub. Español + Lyrics).mp3",
+        media: [
+          { type: "image", src: "Dia 2.jpg", label: "相片一" },
+          { type: "image", src: "Dia 2.png", label: "相片二" },
+          { type: "image", src: "Dia 2.jpeg", label: "相片三" }
+        ],
+        coupon: "请你喝一杯最喜欢的甜饮（奶茶、咖啡或甜点）。"
+      },
+      {
+        day: 3, icon: "👑", hanzi: "缘",
+        titleZh: "我爱你，小公主",
+        msgZh: "宝贝，随着一天天过去，我越来越爱你，也发现你身上越来越多让我惊喜的一面😍。我想更了解你，和你牵着手一起走过这段路🤝。我知道你对我还有点不信任，就像我也会害怕受伤害一样，但我正在试着为你去冒险，也希望我们的关系能成为我们两个人的安全港湾🏡，成为一段美好的感情，拥有我们想要的一切美好💫。我爱你，小公主👑💖。",
+        songTitle: "yung kai - blue",
+        songFile: "yung kai - blue (official music video).mp3",
+        media: [{ type: "image", src: "Dia3.png", label: "相片一" }]
+      },
+      {
+        day: 4, icon: "🎮", hanzi: "歌",
+        titleZh: "因为你变得越来越“傻”啦",
+        msgZh: "随着日子一天天过去，我因为你变得越来越“傻”啦，不过是那种很可爱的傻哈哈😜。每次你发来语音消息我都觉得好开心，真不敢想象见到你本人会是什么样子🥰。你喜欢我，我也喜欢很多事，比如：看看书📖、学点有趣的东西、踢足球⚽、打游戏🎮、写信✉️、看电影🎬、睡觉（我超喜欢睡觉哈哈😴），而且我也喜欢对自己在乎的人很细心💝。",
+        songTitle: "Good Kid - From The Start",
+        songFile: "Good Kid - From The Start (Official Lyric Video).mp3",
+        media: [{ type: "image", src: "Dia 4.png", label: "相片一" }]
+      },
+      {
+        day: 5, icon: "🌟", hanzi: "暖",
+        titleZh: "你好呀，大姐姐",
+        msgZh: "你好呀，大姐姐😊。已经是第五天了，发生了很多事，对吧？我想做你的依靠，在你最难的时候陪着你、撑住你🤗，当你觉得累的时候，或者说在任何时候，我的爱人💕。你要知道，你不仅是一个例子，更是一份榜样🌟。不是谁都能像你一样重新站起来，你是我认识的最勇敢、最坚强的人💪。而且你也是最温柔、最甜美、最稳重、最漂亮的✨。你是我的灵感，也是我的一部分，我永远都会在你身边。你是一个值得追随的榜样，我这么说不是因为你是我女朋友，相信我，任何一个认识你的人都会觉得你很棒，你也会成为别人的榜样和启发🌈。",
+        songTitle: "Lee Hi - ONLY",
+        songFile: "Lee hi - only (sub español) [ hidden love ].mp3",
+        media: [{ type: "image", src: "Dia 5.png", label: "相片一" }]
+      },
+      {
+        day: 6, icon: "🎨", hanzi: "刮",
+        titleZh: "嬴政粘土小摆件的回忆",
+        msgZh: "当我们还是朋友，或者刚做朋友的时候，我就想：“哇，我正在认识一个多么有趣的人呀✨。”我超喜欢跟你聊天，听你讲你做的那些手工🎨。我非常清楚地记得你发给我那个嬴政粘土小摆件的那天，你想象不到我的心当时跳得有多快，我忍不住一直笑，超级开心😊💓。我向你保证，就凭那个小礼物你就彻底俘获我了，我真的很开心。那个小摆件一直陪着我，因为我的柜子里还贴着它的照片呢📸。我对粘土艺术了解得不多，不是因为我不喜欢，而是我以前不知道能做出这么好看的东西；我从小喜欢画画，所以不太懂粘土，不过我想跟着你学，这样就能花更多时间和你待在一起了🥰。听起来可能有点急切，但……时间过得太快了，我想把和你在一起的美好时光留住，哪怕是不好的时刻也想留住，因为那都是属于我们的回忆，都很美好🌷。",
+        songTitle: "天气预报",
+        songFile: "天气预报.mp3",
+        media: [{ type: "image", src: "Dia 6.png", label: "相片一" }],
+        activity: "scratch",
+        scratchReward: "🎁 惊喜彩蛋！15分钟放松按摩 + 超级想跟你学做粘土。"
+      },
+      {
+        day: 7, icon: "💞", hanzi: "雪",
+        titleZh: "因为你很重要，我的小宝宝",
+        msgZh: "感觉我昨天才认识我一生的挚爱，我忘不了你跟我聊起你自己和你遇到的那些麻烦事的时候，记得你说过“为什么你会对我这么上心”，我只说了一句“因为你很重要”❤️。你喜欢什么、不喜欢什么我都记得，亲爱的。我知道你的心很大，渴望被热烈地爱着，但又不想被压得喘不过气；我知道你也想把所有的爱都展现出来，不过说实话，我们俩都很害羞呢，或者说我们还不习惯完全放开自己，不过没关系，因为等时机到了，就会是我们两个人最好的时刻😊💞。我爱你，我的小宝宝👶💕。",
+        songTitle: "Sia - Snowman",
+        songFile: "Sia - Snowman (Sub. Español + Lyrics).mp3",
+        media: [{ type: "video", src: "Dia 7.mp4", label: "今日视频" }],
+        subMedia: { type: "image", src: "Dia 7.png", label: "小回忆" }
+      },
+      {
+        day: 8, icon: "😘", hanzi: "心",
+        titleZh: "嗨，小老婆",
+        msgZh: "嗨，小老婆😘。哈哈哈哈😄。看到你经历过的不同阶段真的很神奇，曾经因为误会流下的眼泪，我觉得是我的错，如果该道歉那我一定道歉；为你眼眶里掉下的每一滴泪，我都觉得对不起😢💔。当我鼓起勇气第一次给你打电话时，你正在哭，因为你以为我在和不存在的人搞暧昧，那时候我难受极了，你睡着后我也哭了😔。有人说哭代表软弱，但等我们在一起的时候，我们一起哭好不好？如果以前有哪一次你对我失去了信任，我真的很抱歉，我知道那可能是我的错，因为有时候连我自己都不懂自己；希望你还能继续爱你的小傻瓜/小宝宝哈哈😜❤️。",
+        songTitle: "Café Tacvba - Eres",
+        songFile: "Café Tacvba - Eres ; [Letra en Español].mp3",
+        media: [{ type: "image", src: "Dia 8.png", label: "相片一" }]
+      },
+      {
+        day: 9, icon: "🙏", hanzi: "味",
+        titleZh: "你来得非常及时，也极其重要",
+        msgZh: "你是在我生命中非常关键的时候来到我身边的，亲爱的❤️。你来的时候，我正因为小猫离开我而非常难过——因为我把它送去领养了——而且那时我也处在非常难过的状态里，整个人陷在自己的思绪中走不出来😔。那几天我感觉糟透了，因为我的小猫就像我的女儿一样，才两个月大，那只小猫陪了我一个月，但我不得不放手，因为我家外面有人用很恶毒、很轻蔑、很嫌弃的眼光看它😿。小猫什么都感觉得到，我不想让我的猫咪生活在那种环境里；没错，小宝宝那时候什么都不缺，但如果一直留在那样的环境里，至少对我来说会很难过💔。我觉得小动物也和我们一样有感情。所以它才那么单纯天真吧，哈哈😊。总之，你来得非常及时，也极其重要。谢谢你，我的爱人🙏💕。",
+        songTitle: "Grupo Frontera - Hecha Pa' Mí",
+        songFile: "Grupo Frontera - Hecha Pa' Mí (Video Oficial).mp3",
+        media: [{ type: "image", src: "Dia 9.png", label: "相片一" }],
+        coupon: "一起去吃一顿超好吃的美食约会券。"
+      },
+      {
+        day: 10, icon: "🦸‍♂️", hanzi: "运",
+        titleZh: "因为我就是蜘蛛侠！！",
+        msgZh: "我希望能一直保护你，每天都给你更多的爱，让你的心成为最快乐的心，让你几乎每天都能笑着😊💖。真希望能让你忘掉前任，就算那些已经成为过去的回忆，可在你心里一定还留着和他在一起时的不好回忆吧💔。如果我有超能力，我会让他为你受到的伤害向你道歉，还会给你一颗能忘掉它的药丸，哈哈哈哈😜✨。告诉你一个小秘密吧！我说要去睡觉的时候其实没有……我要去城市里打击坏人做的坏事！因为我就是蜘蛛侠！！🕸️🦸‍♂️💥而且我会一直保护你的！！❤️",
+        songTitle: "Love Language – Kim Min Seok",
+        songFile: "Love Language – Kim Min Seok (MeloMance) español + lyrics (¿Cómo se traduce este amor OST).mp3",
+        media: [{ type: "image", src: "Dia 10.png", label: "相片一" }],
+        activity: "cookie"
+      },
+      {
+        day: 11, icon: "🤔", hanzi: "夜",
+        titleZh: "全是发自内心的真心话",
+        msgZh: "我一直都有这个疑问，亲爱的。你觉得我比你小一点是个问题吗？🤔我总在想这会不会是个问题，哈哈😄。我觉得自己有时候很跳脱、很幼稚，或者说出的话都是脑子里突然冒出来的，但都是发自内心的❤️。如果你觉得我太粘人/太情绪化，或者太幼稚……请一定要告诉我。有时候我会觉得自己是不是太烦人了……其实就是我太笨拙啦，哈哈😅。我真的超级爱你，也希望你同样爱着我🥰💕。",
+        songTitle: "Zoé - Luna (MTV Unplugged)",
+        songFile: "Zoé - Luna (MTV Unplugged).mp3",
+        media: [{ type: "image", src: "Dia 11.png", label: "相片一" }]
+      },
+      {
+        day: 12, icon: "📸", hanzi: "忆",
+        titleZh: "你的笑容我可以看好几个小时",
+        msgZh: "你知道我爱你，对吧？哈哈哈哈😄。我用尽我整颗心爱你，亲爱的❤️。干嘛要这么漂亮、这么完美呢？就不能有一天不那么漂亮吗？哈哈哈哈😜✨。我对你的信任一天比一天多，也希望你对我也一样信任🥰。我超喜欢看你那些美美的照片，你的小脸蛋很可爱，你的笑容我可以看好几个小时😍📸。听你的声音是我最喜欢的旋律🎵💕。",
+        songTitle: "León Larregui - Brillas",
+        songFile: "León Larregui - Brillas (Letra).mp3",
+        media: [{ type: "video", src: "Dia 12.mp4", label: "今日视频" }]
+      },
+      {
+        day: 13, icon: "💋", hanzi: "宠",
+        titleZh: "你美得简直像犯规一样",
+        msgZh: "我真想知道你为什么总说自己不好看？🤔我觉得你的小眼睛缺副眼镜，这样才能看清你有多美、多完美😍。你漂亮的小脸蛋、闪闪发亮的小眼睛、可爱的小嘴，还有你那样性感的嘴唇，哈哈哈哈😘💋。那张漂亮的小脸蛋真好看，亲爱的。你美得简直像犯规一样，如果真有“太美被判无期徒刑”这回事，你早就因为你的美貌被关一辈子了，哈哈哈哈😄💖。我就喜欢这样的你，这么可爱、这么完美，还有这么爱闹小脾气/凶巴巴的样子😜❤️。",
+        songTitle: "Musibu - Carita para Acariciar",
+        songFile: "Musibu - Carita para Acariciar (Video Oficial).mp3",
+        media: [{ type: "image", src: "Dia 13.png", label: "相片一" }],
+        showLoveHeart: true,
+        coupon: "万能特权券：今天听你的，你说什么就是什么。"
+      },
+      {
+        day: 14, icon: "👏", hanzi: "暖",
+        titleZh: "我为你感到非常骄傲",
+        msgZh: "烦恼不会一夜之间就消失，亲爱的🌱。我知道你还有好多事要解决，尤其是和你妈妈之间，她是个很现实/计较利益的人，但人生总会有转机，你和她完全不一样，任何妈妈都会为你感到骄傲的💪❤️。我为你感到非常骄傲，亲爱的。为你已经取得的所有成就、现在拥有的东西，以及将来要实现的一切都为你鼓掌👏🌟。又美、又好、又可爱，还有谁能比这更好呢？🥰💕。",
+        songTitle: "En las danzas y en los sueños",
+        songFile: "En las danzas y en los sueños Cómo Entrenar a tu Dragón 2 ; letra (sin Bocón).mp3",
+        media: [{ type: "image", src: "Dia 14.png", label: "相片一" }]
+      },
+      {
+        day: 15, icon: "🌙", hanzi: "信",
+        titleZh: "我们俩都挺傻的，对吧？",
+        msgZh: "我还记得我们还是朋友时最初的那些小拌嘴，因为你还没当我女朋友的时候就会吃醋，我觉得你那种可爱的吃醋特别萌哈哈😄💕。那时候我忍不住笑，因为我想着“这姑娘是不是有点傻，还是我这傻瓜在瞎想啊”😜。我还记得你那条消息：“对不起，但我现在不想谈恋爱，希望我们从现在起把话说清楚，希望你能理解。晚安。”🌙你会为那条消息后悔吗？对我来说那是一条很冷淡的消息，但我也对自己说，我的爱正在慢慢沦陷……我们俩都挺傻的，对吧？哈哈😊❤️。",
+        songTitle: "Jungkook [BTS] - Still With You",
+        songFile: "Jungkook [BTS] - Still With You (Traducida al español).mp3",
+        media: [{ type: "image", src: "Dia 15.png", label: "相片一" }]
+      },
+      {
+        day: 16, icon: "🎉", hanzi: "影",
+        titleZh: "嗨，我的命定之人！！！",
+        msgZh: "嗨，我的命定之人！！！🎉希望你顺利看到这一天，也希望你喜欢这个惊喜，哈哈😄🎁。还记得我们第一次一起玩游戏吗？🎮那时候我紧张得不得了，因为我在和未来的老婆……咳咳，我是说女朋友一起玩！哈哈😅💓。我记得我们玩了大概两个小时吧，我紧张得怕输，也怕你说什么，但和你一起玩、一起了解彼此也让我特别开心😊。认识你大概是我人生中最重要的事了，不然你可能就会孤单，而我没准真会做出什么傻事。不过我希望以后能一直陪着你，亲爱的❤️。这样我的老婆……我是说女朋友，就再也不会觉得孤单了🥰💕。",
+        songTitle: "Lana Del Rey - Cinnamon Girl",
+        songFile: "Lana Del Rey - Cinnamon Girl (Sub. Español + Lyrics).mp3",
+        media: [{ type: "image", src: "Dia 16.png", label: "相片一" }],
+        subMedia: { type: "image", src: "Dia 16b.png", label: "小回忆" },
+        coupon: "一起看电影或打游戏之夜券。"
+      },
+      {
+        day: 17, icon: "💌", hanzi: "喜",
+        titleZh: "紧紧抱住你，然后亲亲你",
+        msgZh: "有时候我想给你打电话，但我的中文不太灵光，英文发音也经常出错，哈哈😅📞。我想和你聊好几个小时，但时差有点麻烦，有时候耽误了我们。我想给你写好多好多消息✍️💌，但有时脑子里又一片空白；等我们在一起的时候，当我没什么好说的就会静静陪着你，然后紧紧抱住你🤗❤️，那样自然就会聊起重要的事，然后亲亲你……哈哈哈哈😘💕。",
+        songTitle: "Eric Chou - ¿Cómo has estado [ES CH Pinyin]",
+        songFile: "Eric Chou - ¿Cómo has estado [ES CH Pinyin].mp3",
+        media: [{ type: "image", src: "Dia 17.png", label: "相片一" }],
+        activity: "scratch",
+        scratchReward: "🍀 惊喜彩蛋！见面时一个紧紧的拥抱和一个亲亲。"
+      },
+      {
+        day: 18, icon: "😜", hanzi: "光",
+        titleZh: "我就爱吃醋的你",
+        msgZh: "送给全世界最爱吃醋的人😜醋坛子。开玩笑的啦，亲爱的😄。我就爱吃醋的你，哈哈哈哈😘❤️。",
+        songTitle: "León Larregui - Rue Vieille Du Temple",
+        songFile: "León Larregui - Rue Vieille Du Temple (Live) ft. Mon Laferte.mp3",
+        media: [{ type: "video", src: "Dia 18.mp4", label: "今日视频" }]
+      },
+      {
+        day: 19, icon: "🧙‍♀️", hanzi: "伴",
+        titleZh: "我的眼里只有你，小傻瓜",
+        msgZh: "我记得你的一句话，一直印在我的脑海里：“我希望你的眼里只有我。”👀❤️当然啦，我的眼里只有你，小傻瓜😜。我的眼睛、我的心思、我的爱、我的幻想，一遍又一遍地都为你而转✨。你不会是个小女巫吧？🧙‍♀️✨你把我困在你的魔法里啦，哈哈哈哈😄💫。不过说实话我一点都不在乎，我开心得很🥰💕。",
+        songTitle: "Morat - De Cero",
+        songFile: "Morat - De Cero (Lyric Video).mp3",
+        media: [{ type: "image", src: "Dia 19.png", label: "相片一" }],
+        coupon: "下次约会由你挑选歌曲或电影。"
+      },
+      {
+        day: 20, icon: "📜", hanzi: "盼",
+        titleZh: "我永远都不会离开你",
+        msgZh: "我还在等你的那些规矩呢，亲爱的，哈哈😄📜。你什么时候才把说好的那些规矩定下来呀？我还得继续等下去吗，亲爱的？哈哈哈哈😜。不过认真的说，我希望你能再多敞开心扉一点，什么事都跟我说，别憋在心里不说；因为如果你在一起的时候不说话，我就一直亲你，亲到你开口说话为止，再给你挠痒痒😘😂。你随时都可以跟我说一切，我永远都不会离开你，因为我爱你，小傻瓜！❤️我爱你，亲爱的💕。",
+        songTitle: "The Five Stairsteps - Come Back",
+        songFile: "The Five Stairsteps - Come Back (Sub. Español + Lyrics) let me be your fool.mp3",
+        media: [{ type: "image", src: "Dia 20.png", label: "相片一" }]
+      },
+      {
+        day: 21, icon: "✈️", hanzi: "至",
+        titleZh: "你是我全世界最喜欢的人",
+        msgZh: "你知道你表妹/堂妹那么爱烦你，是因为你在她心里很重要吗？😊她那么爱烦你，是因为她信任你，而且对你来说她是安全感，对你来说她也一样重要❤️。你是我全世界最喜欢的人，就算现在隔着距离，我也想一直陪在你身边🌍✈️💕。我想好好“欺负”你，也想让你“欺负”我😜，我想让我们的感情变得很美好，当然前提是你也愿意，哈哈😄。我觉得我们的感情正在变深厚，希望你也是这么感觉的🥰。我希望我们的感情能有更多信任，这样我们就能开玩笑地闹别扭、互相逗乐，然后像往常一样相爱😘💞。",
+        songTitle: "转角",
+        songFile: "转角.mp3",
+        media: [{ type: "image", src: "Dia 21.png", label: "相片一" }]
+      },
+      {
+        day: 22, icon: "🎄", hanzi: "庆",
+        titleZh: "现在我的老婆……女朋友，占满了我的心",
+        msgZh: "十二月快结束啦，小老婆🎄❄️。想到现在还不能把你抱在怀里，我就有点难过，好想亲亲你😔😘。想狠狠亲你好多好多下，想尽我所能地爱你，我爱你❤️。生活本来就不错，但有你在就更好、更棒了✨。我跟你讲讲很久以前的事吧：我交过一个前任，我爱过她，但没能走到最后，因为她不想和我谈恋爱💔；一开始她说她喜欢我，可后来认识了我一个朋友，就爱上他了。那时候我很难过，也经历过一段低谷，但都已经过去了，现在我有你啦！🥰关于前任的事，已经是12个月前的过去了，我已经彻底放下她了；现在我的老婆……我是说女朋友，占满了我的心💖。",
+        songTitle: "El Libro De La Vida - Te Amo Y Más",
+        songFile: "El Libro De La Vida - Te Amo Y Más (By Diego Luna) (Letra).mp3",
+        media: [{ type: "image", src: "Dia 22.png", label: "相片一" }]
+      },
+      {
+        day: 23, icon: "🎅", hanzi: "望",
+        titleZh: "嗨，亲爱的。圣诞节快到啦",
+        msgZh: "嗨，亲爱的🎅🎄。圣诞节快到啦，我已经写好给圣诞老人的信了✉️。不过我许了个什么愿是个秘密哦🤫。我想告诉你，我爱原本的你❤️：爱吃醋的你、严肃认真的你、害羞的你，还有刚睡醒的你😊。我知道你吃醋的程度比表现出来的还要多，也知道你很多话不好意思说，或者不好意思问我在跟谁聊天、为什么没理你，但我希望你能跟我说出来，希望你能直接对我说“我不准你跟她聊，就这么定了”😜。我很想看看你那个一直藏着、还没给我看的小一面🥰。那我也告诉你一个小秘密吧？其实我也会吃醋，没那么严重，现在既然能说，我就告诉你，以后再听听你的想法😊。我想说的是，我看到你主页上收到好多别人的语音，虽然看不出是谁发来的，但能看到数字在涨，我确实吃醋了，不过因为怕自己的不安全感作祟，我就没说出来😅。我知道我没有权利限制你跟别人聊天，亲爱的……但请别忘了我爱你❤️。希望你别生我最后那句话的气，哈哈😄。所以没错，我确实有一点点吃醋，也想知道你在跟谁聊；如果我太较真/太热烈了，请原谅我，我只是有点好奇而已🥰💕。",
+        songTitle: "Princess Agents - Star And Moon OST",
+        songFile: "Princess Agents - Star And Moon OST - Traducida al español.mp3",
+        media: [{ type: "image", src: "Dia 23.png", label: "相片一" }]
+      },
+      {
+        day: 24, icon: "🎄", hanzi: "安",
+        titleZh: "平安夜快乐，我的爱人！",
+        msgZh: "好啦，我们走到第24天，这个日历也到这里结束啦🎄✨，但说实话，我觉得我们才刚刚开始🌱。花了不少时间才把这一切拼起来，因为我想让它什么都有一点，就像我们一样😊。\n\n这几天我跟你说了很多平时一下子很难说出口、或者一直藏在心里的话💭。我们聊了你是如何在我因为小猫难过、困在自己思绪里时来到我生命的，又是怎么一点点变成对我那么重要的人❤️。我们一起回忆了以前做朋友的日子、你的手工、我一直记在心里的嬴政粘土小摆件🎨、我们第一次一起玩游戏时那种紧张到爆的心情🎮，还有你一开始把话说清楚的那条消息，以及一路走来的误会、吃醋、犹豫和眼泪💔→💞。\n\n我也跟你说过一千遍你有多美，就算你有时说不美、好像眼睛缺副眼镜才能看清一样😜；我也特别佩服你在经历过那么多事、面对那么多现实压力时依然展现出来的坚强和勇敢💪🌟；我还特别喜欢了解你的每一面：害羞的、严肃的、爱闹小脾气的、吃醋的，还有刚睡醒的你🥰。有时候我会怕自己太热烈、太幼稚，或者你会看腻我，也会被语言、时差和距离绊住脚步🌍⏰，但说实话，每一条语音、每一条消息、和你在一起的每一个小瞬间，都让我超级开心😊💖。\n\n十二月快过完了，平安夜也到啦🎅🎄。虽然现在还不能站在你面前给你一个大大的拥抱🤗、逗你玩、给你挠痒痒，或者安安静静地陪在你身边不赶时间，但我对你的喜欢一直在长高🌱❤️。谢谢你这24天的陪伴，谢谢你包容我、让我去爱你，也谢谢你成为我最喜欢的人🙏🥰。\n\n平安夜快乐，我的爱人！🎄✨我超级超级爱你，今天、明天，直到永远❤️💕。",
+        songTitle: "Don't Let Love Fade Away - Wang Heye ft Yu Yan",
+        songFile: "Don't Let Love Fade Away - Wang Heye ft Yu Yan [Sub, Español] LIVE.mp3",
+        media: [
+          { type: "video", src: "Dia 24.mp4", label: "今日视频" },
+          { type: "image", src: "Dia 24.png", label: "信件 / 相片" }
+        ],
+        coupon: "圣诞终极专属券：一份为你用心准备的特别礼物或约会。",
+        activity: "finale"
+      }
+    ];
+
+    const FORTUNES = [
+      { zh: "接下来会有好多欢笑、美食和难忘的回忆等着你们。" },
+      { zh: "今天看似不起眼的小细节，明天都会变成珍贵的回忆。" },
+      { zh: "你今天的笑容，就是这个月最好的礼物。" },
+      { zh: "好运正陪着你，美好的事情马上就要发生啦。" }
+    ];
+
+    const STORAGE_OPENED = "zhouye_advent_opened_zh_cn_v2";
+
+    let dailyLockEnabled = true;
+    let bgMusicEnabled = true;
+    let openedDays = new Set(JSON.parse(localStorage.getItem(STORAGE_OPENED) || "[]"));
+    let currentModalDay = null;
+    let currentFinalPhotoIndex = 0;
+
+    const bgMusicEl = document.getElementById("bgMusicPlayer");
+    const bgMusicBtn = document.getElementById("bgMusicBtn");
+    const audioEl = document.getElementById("dayAudioPlayer");
+    const playToggleBtn = document.getElementById("playToggleBtn");
+    const musicStatePill = document.getElementById("musicStatePill");
+    const musicHint = document.getElementById("musicHint");
+    const lockToggleBtn = document.getElementById("lockToggleBtn");
+    const modalCardEl = document.getElementById("modalCard");
+    const burstLayerEl = document.getElementById("burstLayer");
+    const mediaTabsEl = document.getElementById("mediaTabs");
+    const mediaFrameEl = document.getElementById("mediaFrame");
+    const subMediaCardEl = document.getElementById("subMediaCard");
+    const subMediaCaptionEl = document.getElementById("subMediaCaption");
+    const subMediaImgEl = document.getElementById("subMediaImg");
+    const loveHeartWidgetEl = document.getElementById("loveHeartWidget");
+    const giantGiftWrapEl = document.getElementById("giantGiftWrap");
+    const finalGiftModalEl = document.getElementById("finalGiftModal");
+    const finalPhotoTabsEl = document.getElementById("finalPhotoTabs");
+    const finalStageImgEl = document.getElementById("finalStageImg");
+    const finalStageCaptionEl = document.getElementById("finalStageCaption");
+    const finalThumbsEl = document.getElementById("finalThumbs");
+    const photoLightboxEl = document.getElementById("photoLightbox");
+    const lightboxImgEl = document.getElementById("lightboxImg");
+
+    function pauseAllOtherAudio(except) {
+      const vid = mediaFrameEl.querySelector("video");
+      if (except !== "video" && vid && !vid.paused) {
+        vid.pause();
+      }
+      if (except !== "dayAudio" && !audioEl.paused) {
+        audioEl.pause();
+      }
+      if (except !== "bgMusic" && !bgMusicEl.paused) {
+        bgMusicEl.pause();
+        updateBgMusicBtnUI();
+      }
+    }
+
+    function openPhotoLightbox(src, altText) {
+      lightboxImgEl.src = src;
+      lightboxImgEl.alt = altText || "放大图片";
+      photoLightboxEl.classList.add("open");
+      photoLightboxEl.setAttribute("aria-hidden", "false");
+    }
+
+    function closePhotoLightbox() {
+      photoLightboxEl.classList.remove("open");
+      photoLightboxEl.setAttribute("aria-hidden", "true");
+      lightboxImgEl.src = "";
+    }
+
+    photoLightboxEl.addEventListener("click", closePhotoLightbox);
+
+    function renderFinalGiftPhoto(index) {
+      currentFinalPhotoIndex = index;
+      const item = FINAL_GIFT_PHOTOS[index] || FINAL_GIFT_PHOTOS[0];
+      const encodedSrc = encodeURI(item.src);
+
+      finalStageImgEl.src = encodedSrc;
+      finalStageImgEl.alt = item.label;
+      finalStageImgEl.onclick = () => openPhotoLightbox(encodedSrc, item.label);
+      finalStageCaptionEl.textContent = item.caption || item.label;
+
+      finalPhotoTabsEl.querySelectorAll(".final-photo-tab").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === index);
+      });
+      finalThumbsEl.querySelectorAll(".final-thumb-btn").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx === index);
+      });
+    }
+
+    function openFinalGiftModal() {
+      finalPhotoTabsEl.innerHTML = "";
+      finalThumbsEl.innerHTML = "";
+
+      FINAL_GIFT_PHOTOS.forEach((item, idx) => {
+        const tabBtn = document.createElement("button");
+        tabBtn.type = "button";
+        tabBtn.className = `final-photo-tab ${idx === 0 ? "active" : ""}`;
+        tabBtn.textContent = item.label;
+        tabBtn.addEventListener("click", () => renderFinalGiftPhoto(idx));
+        finalPhotoTabsEl.appendChild(tabBtn);
+
+        const thumbBtn = document.createElement("button");
+        thumbBtn.type = "button";
+        thumbBtn.className = `final-thumb-btn ${idx === 0 ? "active" : ""}`;
+        thumbBtn.innerHTML = `<img src="${encodeURI(item.src)}" alt="${item.label}" /><span>${item.label}</span>`;
+        thumbBtn.addEventListener("click", () => renderFinalGiftPhoto(idx));
+        finalThumbsEl.appendChild(thumbBtn);
+      });
+
+      renderFinalGiftPhoto(0);
+      launchConfetti();
+      finalGiftModalEl.classList.add("open");
+    }
+
+    function closeFinalGiftModal() {
+      finalGiftModalEl.classList.remove("open");
+    }
+
+    document.getElementById("openFinalGiftBtn").addEventListener("click", openFinalGiftModal);
+    document.getElementById("closeFinalGiftBtn").addEventListener("click", closeFinalGiftModal);
+    finalGiftModalEl.addEventListener("click", (e) => {
+      if (e.target.id === "finalGiftModal") closeFinalGiftModal();
+    });
+
+    function renderMediaItem(item) {
+      mediaFrameEl.classList.remove("is-portrait", "is-landscape", "is-video");
+      mediaFrameEl.innerHTML = "";
+
+      if (item.type === "video") {
+        mediaFrameEl.classList.add("is-video");
+        const vid = document.createElement("video");
+        vid.src = encodeURI(item.src);
+        vid.controls = true;
+        vid.playsInline = true;
+        vid.preload = "metadata";
+        vid.addEventListener("play", () => {
+          pauseAllOtherAudio("video");
+        });
+        vid.addEventListener("error", () => {
+          mediaFrameEl.innerHTML = `<div class="media-error">无法加载视频（${item.src}），请确认文件在同一文件夹中。</div>`;
+        });
+        mediaFrameEl.appendChild(vid);
+      } else {
+        const img = document.createElement("img");
+        const encodedSrc = encodeURI(item.src);
+        img.src = encodedSrc;
+        img.alt = item.label || "今日回忆";
+        img.addEventListener("click", () => openPhotoLightbox(encodedSrc, img.alt));
+        img.addEventListener("load", () => {
+          if (img.naturalWidth > img.naturalHeight) {
+            mediaFrameEl.classList.add("is-landscape");
+          } else {
+            mediaFrameEl.classList.add("is-portrait");
+          }
+        });
+        img.addEventListener("error", () => {
+          mediaFrameEl.innerHTML = `<div class="media-error">找不到图片（${item.src}），请确认文件在同一文件夹中。</div>`;
+        });
+        mediaFrameEl.appendChild(img);
+      }
+    }
+
+    function setupDayMedia(dayObj) {
+      const items = Array.isArray(dayObj.media) ? dayObj.media.filter((m) => m && m.src) : [];
+      const hasSubMedia = Boolean(dayObj.subMedia && dayObj.subMedia.src);
+      const showHeart = Boolean(dayObj.showLoveHeart);
+
+      mediaTabsEl.innerHTML = "";
+      subMediaCardEl.classList.remove("visible");
+      subMediaImgEl.src = "";
+      subMediaImgEl.onclick = null;
+      loveHeartWidgetEl.classList.remove("visible");
+
+      if (!items.length && !hasSubMedia && !showHeart) {
+        modalCardEl.classList.remove("has-media");
+        mediaFrameEl.classList.remove("is-portrait", "is-landscape", "is-video");
+        mediaFrameEl.innerHTML = "";
+        return;
+      }
+
+      modalCardEl.classList.add("has-media");
+
+      if (items.length > 1) {
+        items.forEach((item, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `media-tab-btn ${idx === 0 ? "active" : ""}`;
+          btn.textContent = item.label || `相片 ${idx + 1}`;
+          btn.addEventListener("click", () => {
+            pauseAllOtherAudio("none");
+            mediaTabsEl.querySelectorAll(".media-tab-btn").forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            renderMediaItem(item);
+          });
+          mediaTabsEl.appendChild(btn);
+        });
+      }
+
+      if (items.length) {
+        mediaFrameEl.style.display = "flex";
+        renderMediaItem(items[0]);
+      } else {
+        mediaFrameEl.style.display = "none";
+      }
+
+      if (hasSubMedia) {
+        const subSrc = encodeURI(dayObj.subMedia.src);
+        subMediaCaptionEl.textContent = dayObj.subMedia.label || "小回忆";
+        subMediaImgEl.src = subSrc;
+        subMediaImgEl.alt = dayObj.subMedia.label || "小回忆";
+        subMediaImgEl.onclick = () => openPhotoLightbox(subSrc, subMediaImgEl.alt);
+        subMediaCardEl.classList.add("visible");
+      }
+
+      if (showHeart) {
+        loveHeartWidgetEl.classList.add("visible");
+      }
+    }
+
+    function applyModalTheme(dayNum) {
+      const t = DAY_THEMES[dayNum] || DAY_THEMES[1];
+      modalCardEl.style.setProperty("--modal-bg", t.bg);
+      modalCardEl.style.setProperty("--modal-border", t.border);
+      modalCardEl.style.setProperty("--modal-tag-bg", t.tagBg);
+      modalCardEl.style.setProperty("--modal-tag-color", t.tagColor);
+      modalCardEl.style.setProperty("--modal-accent", t.accent);
+      modalCardEl.style.setProperty("--modal-letter-bg", t.letterBg);
+    }
+
+    function launchDayBurst(dayNum) {
+      const t = DAY_THEMES[dayNum] || DAY_THEMES[1];
+      const icons = t.burst || ["❤️", "✨", "⭐"];
+      burstLayerEl.innerHTML = "";
+      const total = 22;
+
+      for (let i = 0; i < total; i++) {
+        const span = document.createElement("span");
+        span.className = "burst-item";
+        span.textContent = icons[i % icons.length];
+        span.style.left = `${4 + Math.random() * 92}%`;
+        span.style.fontSize = `${16 + Math.random() * 14}px`;
+        span.style.setProperty("--dur", `${2.1 + Math.random() * 1.6}s`);
+        span.style.setProperty("--drift", `${(Math.random() - 0.5) * 90}px`);
+        span.style.setProperty("--rot", `${(Math.random() - 0.5) * 60}deg`);
+        span.style.animationDelay = `${Math.random() * 0.45}s`;
+        burstLayerEl.appendChild(span);
+      }
+
+      setTimeout(() => {
+        burstLayerEl.innerHTML = "";
+      }, 4200);
+    }
+
+    function updateBgMusicBtnUI() {
+      if (bgMusicEnabled && !bgMusicEl.paused) {
+        bgMusicBtn.textContent = "🔊 背景音乐：开";
+        bgMusicBtn.classList.add("active-mode");
+      } else if (bgMusicEnabled) {
+        bgMusicBtn.textContent = "🔈 背景音乐：就绪";
+        bgMusicBtn.classList.remove("active-mode");
+      } else {
+        bgMusicBtn.textContent = "🔇 背景音乐：关";
+        bgMusicBtn.classList.remove("active-mode");
+      }
+    }
+
+    function initBgMusic() {
+      bgMusicEl.src = encodeURI(BG_MUSIC_FILE);
+      bgMusicEl.volume = BG_MUSIC_VOLUME;
+      if (!bgMusicEnabled) return;
+
+      bgMusicEl.play().then(() => {
+        updateBgMusicBtnUI();
+      }).catch(() => {
+        updateBgMusicBtnUI();
+        const startOnFirstInteract = () => {
+          const modalOpen = document.getElementById("surpriseModal").classList.contains("open");
+          if (bgMusicEnabled && bgMusicEl.paused && !modalOpen) {
+            bgMusicEl.play().then(updateBgMusicBtnUI).catch(() => {});
+          }
+          document.removeEventListener("pointerdown", startOnFirstInteract);
+          document.removeEventListener("keydown", startOnFirstInteract);
+        };
+        document.addEventListener("pointerdown", startOnFirstInteract, { once: true });
+        document.addEventListener("keydown", startOnFirstInteract, { once: true });
+      });
+    }
+
+    bgMusicBtn.addEventListener("click", () => {
+      bgMusicEnabled = !bgMusicEnabled;
+      if (bgMusicEnabled) {
+        pauseAllOtherAudio("bgMusic");
+        bgMusicEl.play().then(updateBgMusicBtnUI).catch(updateBgMusicBtnUI);
+      } else {
+        bgMusicEl.pause();
+        updateBgMusicBtnUI();
+      }
+    });
+
+    function getChinaDateParts() {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: CHINA_TIME_ZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(new Date());
+
+      const map = {};
+      parts.forEach((p) => {
+        if (p.type !== "literal") map[p.type] = Number(p.value);
+      });
+      return {
+        year: map.year,
+        month: map.month,
+        day: map.day
+      };
+    }
+
+    function getMaxUnlockedDay() {
+      if (!dailyLockEnabled) return 24;
+      const cn = getChinaDateParts();
+      if (cn.year < 2026 || (cn.year === 2026 && cn.month < 12)) return 0;
+      if (cn.year > 2026 || cn.month > 12) return 24;
+      return Math.min(24, Math.max(0, cn.day));
+    }
+
+    function isDayUnlocked(dayNum) {
+      return dayNum <= getMaxUnlockedDay();
+    }
+
+    function getDayData(dayNum) {
+      return DAYS_DATA.find((d) => d.day === dayNum);
+    }
+
+    function saveOpened() {
+      localStorage.setItem(STORAGE_OPENED, JSON.stringify([...openedDays]));
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const count = openedDays.size;
+      const pct = Math.round((count / 24) * 100);
+      document.getElementById("progressText").textContent = `已开启 ${count} / 24 份惊喜`;
+      document.getElementById("progressPct").textContent = `${pct}%`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function updateLockButtonUI() {
+      if (dailyLockEnabled) {
+        lockToggleBtn.textContent = "🔒 每日解锁（北京时间）：开";
+        lockToggleBtn.classList.remove("active-mode");
+      } else {
+        lockToggleBtn.textContent = "🔓 每日解锁（北京时间）：关";
+        lockToggleBtn.classList.add("active-mode");
+      }
+    }
+
+    function updateAudioUI() {
+      if (audioEl.paused) {
+        playToggleBtn.textContent = "▶ 播放";
+        musicStatePill.textContent = "已暂停";
+      } else {
+        playToggleBtn.textContent = "⏸ 暂停";
+        musicStatePill.textContent = "播放中 ♪";
+      }
+    }
+
+    audioEl.addEventListener("play", () => {
+      pauseAllOtherAudio("dayAudio");
+      updateAudioUI();
+    });
+    audioEl.addEventListener("pause", updateAudioUI);
+    audioEl.addEventListener("ended", updateAudioUI);
+    audioEl.addEventListener("error", () => {
+      musicStatePill.textContent = "无音频";
+      musicHint.textContent = `找不到音频文件“${audioEl.dataset.rawFile}”，请确认文件在同一文件夹中。`;
+    });
+
+    playToggleBtn.addEventListener("click", () => {
+      if (audioEl.paused) {
+        pauseAllOtherAudio("dayAudio");
+        audioEl.play().catch(() => {});
+      } else {
+        audioEl.pause();
+      }
+    });
+
+    function playDayAudio(rawFile) {
+      musicHint.textContent = "";
+      audioEl.dataset.rawFile = rawFile;
+      audioEl.pause();
+      audioEl.src = encodeURI(rawFile);
+      audioEl.currentTime = 0;
+      const playPromise = audioEl.play();
+      if (playPromise !== undefined) {
+        playPromise.then(() => {
+          updateAudioUI();
+        }).catch(() => {
+          updateAudioUI();
+          musicHint.textContent = "若未自动播放，请点击“▶ 播放”。";
+        });
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+      updateLockButtonUI();
+
+      for (let day = 1; day <= 24; day++) {
+        const d = getDayData(day);
+        const unlocked = isDayUnlocked(day);
+        const isOpen = openedDays.has(day) && unlocked;
+        const btn = document.createElement("button");
+        btn.className = `door ${unlocked ? (isOpen ? "opened" : "") : "locked"}`;
+        btn.setAttribute("aria-label", `12月${day}日：${d.titleZh}`);
+
+        const titleLine = unlocked ? d.titleZh : `12月${day}日解锁`;
+        const subLine = unlocked ? `🎵 ${d.songTitle}` : `北京时间 12月${day}日开启`;
+
+        let statusText = "点击打开";
+        if (!unlocked) statusText = "🔒 未解锁";
+        else if (isOpen) statusText = "✓ 已开启";
+
+        btn.innerHTML = `
+          <div class="door-top">
+            <span class="door-num">${day}</span>
+            <span class="door-hanzi">${d.hanzi || "福"}</span>
+          </div>
+          <div class="door-mid">
+            <span class="door-icon">${unlocked ? (isOpen ? d.icon : "🎁") : "🔒"}</span>
+            <div class="door-title">${titleLine}</div>
+            <div class="door-sub">${subLine}</div>
+          </div>
+          <div class="door-status">${statusText}</div>
+        `;
+
+        btn.addEventListener("click", () => {
+          if (!unlocked) {
+            alert(`第${day}天将在北京时间 12月${day}日解锁 ❤️`);
+            return;
+          }
+          openSurprise(day);
+        });
+        grid.appendChild(btn);
+      }
+      updateProgress();
+    }
+
+    function openSurprise(day) {
+      currentModalDay = day;
+      const d = getDayData(day);
+      openedDays.add(day);
+      saveOpened();
+      renderGrid();
+      applyModalTheme(day);
+      launchDayBurst(day);
+      setupDayMedia(d);
+
+      pauseAllOtherAudio("none");
+
+      document.getElementById("modalDayTag").textContent = `12月${day}日`;
+      document.getElementById("modalTitle").textContent = `${d.icon} ${d.titleZh}`;
+      document.getElementById("modalBody").innerHTML = `<div class="zh-letter">${d.msgZh}</div>`;
+
+      document.getElementById("musicTitle").textContent = d.songTitle;
+      playDayAudio(d.songFile);
+
+      const couponBox = document.getElementById("couponBox");
+      if (d.coupon) {
+        couponBox.style.display = "block";
+        document.getElementById("couponText").textContent = d.coupon;
+      } else {
+        couponBox.style.display = "none";
+      }
+
+      const actContainer = document.getElementById("specialActivity");
+      actContainer.innerHTML = "";
+
+      if (d.activity === "scratch") {
+        const box = document.createElement("div");
+        box.className = "activity-box";
+        box.innerHTML = `
+          <div style="font-weight:700;font-size:13.5px;">✨ 刮刮乐小惊喜</div>
+          <div class="scratch-wrap">
+            <div>${d.scratchReward || "🎉 送给你的特别惊喜！"}</div>
+            <canvas id="scratchCanvas"></canvas>
+          </div>
+        `;
+        actContainer.appendChild(box);
+        initScratchCanvas();
+      } else if (d.activity === "cookie") {
+        const box = document.createElement("div");
+        box.className = "activity-box";
+        box.innerHTML = `
+          <div style="font-weight:700;font-size:13.5px;">🥠 幸运签饼</div>
+          <button class="cookie-btn" id="crackCookieBtn">掰开签饼</button>
+          <div id="cookieResult" style="margin-top:10px;font-size:14px;font-weight:600;"></div>
+        `;
+        actContainer.appendChild(box);
+        document.getElementById("crackCookieBtn").addEventListener("click", () => {
+          const f = FORTUNES[Math.floor(Math.random() * FORTUNES.length)];
+          document.getElementById("cookieResult").innerHTML = `
+            <p style="font-family:'Noto Sans SC',sans-serif;color:#a81c2e;">${f.zh}</p>
+          `;
+        });
+      } else if (d.activity === "finale") {
+        launchConfetti();
+      }
+
+      giantGiftWrapEl.style.display = day === 24 ? "block" : "none";
+
+      document.getElementById("prevDoorBtn").disabled = day <= 1 || !isDayUnlocked(day - 1);
+      document.getElementById("nextDoorBtn").disabled = day >= 24 || !isDayUnlocked(day + 1);
+      document.getElementById("surpriseModal").classList.add("open");
+    }
+
+    function closeSurpriseModal() {
+      closePhotoLightbox();
+      closeFinalGiftModal();
+      pauseAllOtherAudio("none");
+      document.getElementById("surpriseModal").classList.remove("open");
+      if (bgMusicEnabled) {
+        bgMusicEl.play().then(updateBgMusicBtnUI).catch(updateBgMusicBtnUI);
+      }
+    }
+
+    function initScratchCanvas() {
+      const canvas = document.getElementById("scratchCanvas");
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      const ctx = canvas.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#499b9b");
+      grad.addColorStop(0.5, "#b6e0df");
+      grad.addColorStop(1, "#74c2c5");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "#13383a";
+      ctx.font = "bold 14px 'Noto Sans SC', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("刮开这里", canvas.width / 2, canvas.height / 2 + 5);
+
+      let drawing = false;
+      const scratchAt = (clientX, clientY) => {
+        const r = canvas.getBoundingClientRect();
+        const x = clientX - r.left;
+        const y = clientY - r.top;
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(x, y, 18, 0, Math.PI * 2);
+        ctx.fill();
+      };
+
+      canvas.addEventListener("pointerdown", (e) => { drawing = true; scratchAt(e.clientX, e.clientY); });
+      window.addEventListener("pointermove", (e) => { if (drawing) scratchAt(e.clientX, e.clientY); });
+      window.addEventListener("pointerup", () => { drawing = false; });
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confettiCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#b6e0df", "#74c2c5", "#a81c2e", "#f4c96b", "#ffffff"];
+      const pieces = Array.from({ length: 110 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * -canvas.height,
+        w: 6 + Math.random() * 6,
+        h: 10 + Math.random() * 8,
+        vy: 2.5 + Math.random() * 3.5,
+        vx: (Math.random() - 0.5) * 2.5,
+        rot: Math.random() * Math.PI * 2,
+        vr: (Math.random() - 0.5) * 0.14,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      function step() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 220) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      step();
+    }
+
+    function createSnow() {
+      const layer = document.getElementById("snowLayer");
+      for (let i = 0; i < 34; i++) {
+        const flake = document.createElement("span");
+        flake.className = "flake";
+        const size = 3 + Math.random() * 4.5;
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${Math.random() * 100}%`;
+        flake.style.animationDuration = `${7 + Math.random() * 9}s`;
+        flake.style.animationDelay = `${-Math.random() * 12}s`;
+        layer.appendChild(flake);
+      }
+    }
+
+    lockToggleBtn.addEventListener("click", () => {
+      dailyLockEnabled = !dailyLockEnabled;
+      renderGrid();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      openedDays.clear();
+      saveOpened();
+      renderGrid();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeSurpriseModal);
+
+    document.getElementById("surpriseModal").addEventListener("click", (e) => {
+      if (e.target.id === "surpriseModal") closeSurpriseModal();
+    });
+
+    document.getElementById("prevDoorBtn").addEventListener("click", () => {
+      if (currentModalDay > 1 && isDayUnlocked(currentModalDay - 1)) {
+        openSurprise(currentModalDay - 1);
+      }
+    });
+
+    document.getElementById("nextDoorBtn").addEventListener("click", () => {
+      if (currentModalDay < 24 && isDayUnlocked(currentModalDay + 1)) {
+        openSurprise(currentModalDay + 1);
+      }
+    });
+
+    createSnow();
+    renderGrid();
+    initBgMusic();
+  </script>
+</body>
+</html>
